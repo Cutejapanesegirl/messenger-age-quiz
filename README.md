@@ -20,11 +20,16 @@ npm run build  # dist/ 정적 파일
 npm run preview
 ```
 
-## 배포
+## 배포 (Vercel)
 
-`npm run build`가 만든 `dist/`를 정적 호스팅에 올리면 됩니다. Netlify, Cloudflare Pages, Vercel, S3, GitHub Pages(사이트 루트) 모두 가능해요. 서버나 환경 변수는 필요 없습니다.
+서버나 환경 변수는 필요 없습니다. 도메인 루트에 올리면 됩니다.
 
-사이트 주소가 `https://example.com/`처럼 도메인 루트일 때 Open Graph 이미지(`/og.png`)가 맞습니다. 하위 경로에 올린다면 `vite.config.ts`의 `base`와 `index.html`의 `og:image`를 그 경로로 바꾸세요.
+1. 이 코드를 GitHub 저장소에 올립니다.
+2. [Vercel](https://vercel.com/new)에서 그 저장소를 Import 합니다.
+3. Framework Preset은 Vite, 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. `vercel.json`에 이미 적혀 있습니다.
+4. Deploy를 누릅니다. 주소는 `https://프로젝트이름.vercel.app` 형태입니다.
+
+프로덕션 빌드는 `VERCEL_PROJECT_PRODUCTION_URL`로, 프리뷰 빌드는 그 배포 주소로 Open Graph 이미지를 절대 경로로 바꿉니다. 커스텀 도메인을 붙인 뒤에는 Vercel 환경 변수 `VITE_SITE_URL`에 `https://내도메인`을 넣고 다시 배포하면 X 미리보기가 그 도메인을 가리킵니다.
 
 ## 추정은 어떻게 하나요
 
