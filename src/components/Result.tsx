@@ -1,15 +1,11 @@
 import { useEffect, useMemo, useState, type FormEvent } from "react"
 import { BY_ID } from "../data/messengers.ts"
-import {
-  ageDiffCopy,
-  personaFor,
-  rangeLabel,
-  saveShift,
-  signatureItem,
-  spreadCopy,
-  type Summary,
-} from "../lib/model.ts"
-import { HASHTAG, pageUrl, renderPoster, shareText } from "../lib/poster.ts"
+import { useI18n } from "../i18n/context.tsx"
+import { fill } from "../i18n/format.ts"
+import { serviceLabel } from "../i18n/index.ts"
+import type { Copy } from "../i18n/types.ts"
+import { personaId, saveShift, signatureItem, type Summary } from "../lib/model.ts"
+import { pageUrl, renderPoster } from "../lib/poster.ts"
 import Glyph from "./Glyph.tsx"
 
 type Props = {
@@ -21,13 +17,17 @@ type Props = {
 }
 
 export default function Result({ summary, pickedIds, calibrated, onAgain, onBack }: Props) {
-  const persona = personaFor(summary.age)
+  const { lang, copy } = useI18n()
+  const persona = copy.persona[personaId(summary.age)]
   const signature = signatureItem(pickedIds, summary.birth)
+  const signatureName = signature ? serviceLabel(copy, signature.id).name : null
   const picks = useMemo(
     () => pickedIds.map((id) => BY_ID.get(id)).filter((item) => item !== undefined),
     [pickedIds],
   )
-  const text = shareText(summary.age, persona.title, signature?.name ?? null)
+  const text = signatureName
+    ? fill(copy.shareWith, { age: summary.age, title: persona.title, name: signatureName })
+    : fill(copy.sharePlain, { age: summary.age, title: persona.title })
   const [posterUrl, setPosterUrl] = useState<string | null>(null)
   const [posterError, setPosterError] = useState(false)
   const [copyState, setCopyState] = useState<"idle" | "done" | "fail">("idle")
@@ -44,12 +44,26 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
       high: summary.high,
       title: persona.title,
       line: persona.line,
-      picks: picks.map((item) => ({
-        name: item.name,
-        mark: item.mark,
-        color: item.color,
-        ink: item.ink,
-      })),
+      picks: picks.map((item) => {
+        const label = serviceLabel(copy, item.id)
+        return { name: label.name, mark: label.mark, color: item.color, ink: item.ink }
+      }),
+      copy: {
+        line1: copy.poster.line1,
+        line2: copy.poster.line2,
+        ageLabel: copy.poster.ageLabel,
+        unit: copy.poster.unit,
+        years:
+          summary.low === summary.high
+            ? fill(copy.poster.around, { year: summary.low })
+            : fill(copy.poster.span, { low: summary.low, high: summary.high }),
+        picks: copy.poster.picks,
+        emptyTitle: copy.poster.emptyTitle,
+        emptyLine: copy.poster.emptyLine,
+        extra: fill(copy.poster.extra, { n: Math.max(0, picks.length - 12) }),
+        hashtag: copy.poster.hashtag,
+        footer: copy.poster.footer,
+      },
     })
       .then((url) => {
         if (!cancel) setPosterUrl(url)
@@ -60,17 +74,17 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
     return () => {
       cancel = true
     }
-  }, [summary, persona.title, persona.line, picks])
+  }, [summary, persona.title, persona.line, picks, copy])
 
   function shareOnX() {
     const intent = new URL("https://x.com/intent/tweet")
-    intent.searchParams.set("text", `${text}\n${HASHTAG}`)
+    intent.searchParams.set("text", `${text}\n${copy.hashtag}`)
     intent.searchParams.set("url", pageUrl())
     window.open(intent.toString(), "_blank", "noopener,noreferrer")
   }
 
   async function copyLink() {
-    const payload = `${text}\n${pageUrl()}\n${HASHTAG}`
+    const payload = `${text}\n${pageUrl()}\n${copy.hashtag}`
     try {
       await navigator.clipboard.writeText(payload)
       setCopyState("done")
@@ -88,7 +102,7 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
   }
 
   async function nativeShare() {
-    const payload = `${text}\n${HASHTAG}`
+    const payload = `${text}\n${copy.hashtag}`
     try {
       if (posterUrl && navigator.canShare) {
         const blob = await (await fetch(posterUrl)).blob()
@@ -109,35 +123,38 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
     event.preventDefault()
     const age = Number(actual)
     if (!Number.isInteger(age) || age < 8 || age > 90) {
-      setFormError("만 나이로 8부터 90 사이를 적어 주세요.")
+      setFormError(copy.result.formError)
       return
     }
     saveShift(summary.birth, age)
     setFormError(null)
-    setFeedback(ageDiffCopy(summary.age, age))
+    setFeedback(ageDiffText(copy, summary.age, age))
   }
 
   return (
     <main className="result">
       <section className="result-copy">
         <button type="button" className="btn btn-ghost btn-back" onClick={onBack}>
-          ← 이전
+          {copy.quiz.back}
         </button>
-        <p className="kicker">SNS 나이</p>
+        <p className="kicker">{copy.result.kicker}</p>
         <h1 className="age-num">
           {summary.age}
-          <span className="age-unit">세</span>
+          <span className="age-unit">{copy.result.unit}</span>
         </h1>
-        <p className="range">{rangeLabel(summary)}</p>
+        <p className="range">{rangeText(copy, summary)}</p>
         <p className="persona">{persona.title}</p>
         <p className="lede tight">{persona.line}</p>
-        {signature && <p className="signature">가장 티 나는 픽 · {signature.name}</p>}
-        <p className="fine">{spreadCopy(summary, picks.length)} 생일 전후면 한 살 달라질 수 있어요.</p>
-        {calibrated && <p className="fine">이 기기에 남겨 둔 보정이 조금 섞여 있어요.</p>}
+        {signatureName && <p className="signature">{fill(copy.result.signature, { name: signatureName })}</p>}
+        <p className="fine">
+          {spreadText(copy, summary, picks.length)} {copy.result.wiggle}
+        </p>
+        {calibrated && <p className="fine">{copy.result.calibrated}</p>}
+        {lang !== "ko" && <p className="fine korea-note">{copy.result.koreaNote}</p>}
 
-        <h2 className="section-title">눌러본 SNS</h2>
+        <h2 className="section-title">{copy.result.picks}</h2>
         {picks.length === 0 ? (
-          <p className="empty-picks">고른 SNS가 없어요. 비밀 요원이시군요.</p>
+          <p className="empty-picks">{copy.result.empty}</p>
         ) : (
           <ul className="collage">
             {picks.map((item) => (
@@ -145,36 +162,36 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
                 <span className="mini-icon" style={{ background: item.color, color: item.ink }}>
                   <Glyph name={item.icon} />
                 </span>
-                <span>{item.name}</span>
+                <span>{serviceLabel(copy, item.id).name}</span>
               </li>
             ))}
           </ul>
         )}
 
         <div className="real-age">
-          <h2 className="section-title">실제 만 나이</h2>
+          <h2 className="section-title">{copy.result.actualTitle}</h2>
           {feedback ? (
             <>
               <p className="lede tight">{feedback}</p>
-              <p className="fine">이번 숫자는 그대로 두고, 다음 판에만 이 기기에 반영해요. 서버로는 안 보내요.</p>
+              <p className="fine">{copy.result.actualSaved}</p>
             </>
           ) : (
             <form onSubmit={submitAge}>
-              <p className="fine">알려 주면 다음 추측만 조금 영리해져요. 이 폰 안에만 남아요.</p>
+              <p className="fine">{copy.result.actualHint}</p>
               <div className="age-form">
                 <label className="sr-only" htmlFor="real-age">
-                  실제 만 나이
+                  {copy.result.actualLabel}
                 </label>
                 <input
                   id="real-age"
                   inputMode="numeric"
                   autoComplete="off"
-                  placeholder="예: 27"
+                  placeholder={copy.result.placeholder}
                   value={actual}
                   onChange={(event) => setActual(event.target.value.replace(/[^\d]/g, "").slice(0, 2))}
                 />
                 <button type="submit" className="btn btn-ink">
-                  반영
+                  {copy.result.apply}
                 </button>
               </div>
               {formError && <p className="form-error">{formError}</p>}
@@ -184,39 +201,69 @@ export default function Result({ summary, pickedIds, calibrated, onAgain, onBack
       </section>
 
       <aside className="share-col">
-        <h2 className="section-title">공유 카드</h2>
+        <h2 className="section-title">{copy.result.shareTitle}</h2>
         {posterUrl ? (
-          <img className="poster" src={posterUrl} alt={`SNS 나이 ${summary.age}세, ${persona.title}`} />
+          <img className="poster" src={posterUrl} alt={fill(copy.result.posterAlt, { age: summary.age, title: persona.title })} />
         ) : (
-          <div className="poster-skel">{posterError ? "카드를 그리지 못했어요." : "카드 그리는 중…"}</div>
+          <div className="poster-skel">{posterError ? copy.result.drawFail : copy.result.drawing}</div>
         )}
         <div className="share-actions">
           <button type="button" className="btn btn-wide" onClick={shareOnX}>
-            X에 공유
+            {copy.result.shareX}
           </button>
           <div className="share-row">
             <button type="button" className="btn btn-ghost" onClick={copyLink}>
-              링크 복사
+              {copy.result.copy}
             </button>
             <button type="button" className="btn btn-ink" onClick={download} disabled={!posterUrl}>
-              이미지 저장
+              {copy.result.save}
             </button>
           </div>
           {canNativeShare && (
             <button type="button" className="btn btn-ghost btn-wide" onClick={nativeShare}>
-              다른 앱에 공유
+              {copy.result.shareMore}
             </button>
           )}
           <p className="fine" role="status">
-            {copyState === "done" && "복사했어요. 붙여 넣으면 글과 주소, 해시태그가 같이 가요."}
-            {copyState === "fail" && "복사가 막혀 있어요. 주소창을 직접 복사해 주세요."}
-            {copyState === "idle" && HASHTAG}
+            {copyState === "done" && copy.result.copied}
+            {copyState === "fail" && copy.result.copyFail}
+            {copyState === "idle" && copy.hashtag}
           </p>
         </div>
         <button type="button" className="text-again" onClick={onAgain}>
-          다시 맞히기
+          {copy.result.again}
         </button>
       </aside>
     </main>
   )
+}
+
+function rangeText(copy: Copy, summary: Summary): string {
+  const age =
+    summary.ageYoung === summary.ageOld
+      ? fill(copy.range.age, { age: summary.ageYoung })
+      : fill(copy.range.ages, { young: summary.ageYoung, old: summary.ageOld })
+  const year =
+    summary.low === summary.high
+      ? fill(copy.range.year, { year: summary.low })
+      : fill(copy.range.years, { low: summary.low, high: summary.high })
+  return `${age} · ${year}`
+}
+
+function spreadText(copy: Copy, summary: Summary, pickedCount: number): string {
+  const spread = summary.high - summary.low
+  if (pickedCount < 3) return copy.spread.few
+  if (spread <= 4) return copy.spread.tight
+  if (spread <= 8) return copy.spread.near
+  return copy.spread.wide
+}
+
+function ageDiffText(copy: Copy, estimatedAge: number, actualAge: number): string {
+  const delta = estimatedAge - actualAge
+  const gap = Math.abs(delta)
+  if (delta === 0) return copy.ageDiff.exact
+  if (gap === 1) return copy.ageDiff.one
+  if (gap <= 3) return fill(copy.ageDiff.close, { gap })
+  if (delta > 0) return fill(copy.ageDiff.older, { gap })
+  return fill(copy.ageDiff.younger, { gap })
 }

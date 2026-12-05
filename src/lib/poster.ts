@@ -5,6 +5,20 @@ export type PosterPick = {
   ink: string
 }
 
+export type PosterCopy = {
+  line1: string
+  line2: string
+  ageLabel: string
+  unit: string
+  years: string
+  picks: string
+  emptyTitle: string
+  emptyLine: string
+  extra: string
+  hashtag: string
+  footer: string
+}
+
 export type PosterInput = {
   age: number
   low: number
@@ -12,6 +26,7 @@ export type PosterInput = {
   title: string
   line: string
   picks: PosterPick[]
+  copy: PosterCopy
 }
 
 const W = 1080
@@ -133,20 +148,19 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   ctx.fillStyle = INK
   ctx.textAlign = "left"
   ctx.textBaseline = "middle"
-  ctx.font = '400 42px "Jua"'
-  ctx.fillText("써본 SNS로", 220, 130)
-  ctx.fillText("나이 맞춰드립니다", 220, 182)
+  fitLeft(ctx, input.copy.line1, 220, 130, 820, 42)
+  fitLeft(ctx, input.copy.line2, 220, 182, 820, 42)
 
   ctx.textAlign = "center"
   ctx.fillStyle = CORAL
   ctx.font = '700 28px "IBM Plex Sans KR"'
-  ctx.fillText("SNS 나이", W / 2, 300)
+  ctx.fillText(input.copy.ageLabel, W / 2, 300)
 
   const num = String(input.age)
   ctx.font = '400 188px "Jua"'
   const numW = ctx.measureText(num).width
   ctx.font = '400 78px "Jua"'
-  const unitW = ctx.measureText("세").width
+  const unitW = ctx.measureText(input.copy.unit).width
   const startX = (W - (numW + 16 + unitW)) / 2
   ctx.textAlign = "left"
   ctx.textBaseline = "alphabetic"
@@ -154,16 +168,21 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   ctx.font = '400 188px "Jua"'
   ctx.fillText(num, startX, 500)
   ctx.font = '400 78px "Jua"'
-  ctx.fillText("세", startX + numW + 16, 500)
+  ctx.fillText(input.copy.unit, startX + numW + 16, 500)
 
-  const yearText = input.low === input.high ? `${input.low}년생 전후` : `${input.low}–${input.high}년생`
+  const yearText = input.copy.years
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
   ctx.fillStyle = MUTED
   ctx.font = '700 32px "IBM Plex Sans KR"'
   ctx.fillText(yearText, W / 2, 560)
 
-  ctx.font = '400 46px "Jua"'
+  let titleSize = 46
+  ctx.font = `400 ${titleSize}px "Jua"`
+  while (titleSize > 28 && ctx.measureText(input.title).width > 840) {
+    titleSize -= 2
+    ctx.font = `400 ${titleSize}px "Jua"`
+  }
   const titleW = ctx.measureText(input.title).width
   const pillW = Math.min(920, titleW + 80)
   const pillX = (W - pillW) / 2
@@ -184,13 +203,13 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   let y = gridTop - 36
   ctx.font = '700 26px "IBM Plex Sans KR"'
   ctx.fillStyle = MUTED
-  ctx.fillText(shown.length === 0 ? "눌러 둔 SNS" : "눌러본 SNS", W / 2, y)
+  ctx.fillText(shown.length === 0 ? input.copy.emptyTitle : input.copy.picks, W / 2, y)
   y = gridTop
 
   if (shown.length === 0) {
     ctx.font = '400 34px "Jua"'
     ctx.fillStyle = INK
-    ctx.fillText("비밀 요원이에요. 아무것도 안 골랐어요.", W / 2, y + 36)
+    ctx.fillText(input.copy.emptyLine, W / 2, y + 36)
     y += 100
   } else {
     const cols = 4
@@ -216,9 +235,13 @@ export async function renderPoster(input: PosterInput): Promise<string> {
       }
       ctx.fillText(pick.mark, cx, cy + 62)
       ctx.fillStyle = INK
-      ctx.font = '700 24px "IBM Plex Sans KR"'
-      const name = pick.name.length > 8 ? `${pick.name.slice(0, 7)}…` : pick.name
-      ctx.fillText(name, cx, cy + 156)
+      let nameSize = 24
+      ctx.font = `700 ${nameSize}px "IBM Plex Sans KR"`
+      while (nameSize > 14 && ctx.measureText(pick.name).width > 180) {
+        nameSize -= 1
+        ctx.font = `700 ${nameSize}px "IBM Plex Sans KR"`
+      }
+      ctx.fillText(pick.name, cx, cy + 156)
     })
     y += rows * 220
   }
@@ -227,7 +250,7 @@ export async function renderPoster(input: PosterInput): Promise<string> {
     ctx.fillStyle = MUTED
     ctx.font = '700 26px "IBM Plex Sans KR"'
     ctx.textAlign = "center"
-    ctx.fillText(`외 ${extra}개`, W / 2, y + 10)
+    ctx.fillText(input.copy.extra, W / 2, y + 10)
     y += 48
   }
 
@@ -238,19 +261,47 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
   ctx.font = '400 36px "Jua"'
-  ctx.fillText("#SNS로나이맞히기", W / 2, footerY + 38)
+  fitCenter(ctx, input.copy.hashtag, W / 2, footerY + 38, 900, 36, 22)
   ctx.font = '400 22px "IBM Plex Sans KR"'
-  ctx.fillText("재미로 하는 테스트 · 답은 이 기기에만 있어요", W / 2, footerY + 74)
+  ctx.fillText(input.copy.footer, W / 2, footerY + 74)
 
   return canvas.toDataURL("image/png")
 }
 
-export function shareText(age: number, title: string, signature: string | null): string {
-  if (signature) return `내 SNS 나이는 ${age}세! 「${title}」 · ${signature}`
-  return `내 SNS 나이는 ${age}세! 「${title}」`
+function fitLeft(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  size: number,
+) {
+  let next = size
+  ctx.font = `400 ${next}px "Jua"`
+  while (next > 24 && ctx.measureText(text).width > maxWidth) {
+    next -= 2
+    ctx.font = `400 ${next}px "Jua"`
+  }
+  ctx.fillText(text, x, y)
 }
 
-export const HASHTAG = "#SNS로나이맞히기"
+function fitCenter(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  size: number,
+  min: number,
+) {
+  let next = size
+  ctx.font = `400 ${next}px "Jua"`
+  while (next > min && ctx.measureText(text).width > maxWidth) {
+    next -= 2
+    ctx.font = `400 ${next}px "Jua"`
+  }
+  ctx.fillText(text, x, y)
+}
 
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || "").replace(/\/+$/, "")
 

@@ -1,4 +1,7 @@
 import { BY_ID } from "../data/messengers.ts"
+import { fill } from "../i18n/format.ts"
+import { serviceLabel } from "../i18n/index.ts"
+import { useI18n } from "../i18n/context.tsx"
 import Glyph from "./Glyph.tsx"
 
 type Props = {
@@ -11,6 +14,7 @@ type Props = {
 }
 
 export default function Quiz({ step, ids, selected, onSelected, onAdvance, onBack }: Props) {
+  const { copy } = useI18n()
   const items = ids.map((id) => BY_ID.get(id)).filter((item) => item !== undefined)
 
   function toggle(id: string) {
@@ -25,7 +29,7 @@ export default function Quiz({ step, ids, selected, onSelected, onAdvance, onBac
   return (
     <main className={onBack ? "quiz-scroll has-back" : "quiz-scroll"}>
       <header className="quiz-head">
-        <p className="kicker">10장 중 {step}장</p>
+        <p className="kicker">{fill(copy.quiz.progress, { step })}</p>
         <div
           className="dots"
           role="progressbar"
@@ -38,12 +42,13 @@ export default function Quiz({ step, ids, selected, onSelected, onAdvance, onBac
             <span key={index} className={index < step ? "dot on" : "dot"} />
           ))}
         </div>
-        <h1 className="quiz-title">써본 것만 눌러 주세요</h1>
-        <p className="hint">안 써봤으면 비워 두고 다음. 이름이 가물가물하면 건너뛰기.</p>
+        <h1 className="quiz-title">{copy.quiz.title}</h1>
+        <p className="hint">{copy.quiz.hint}</p>
       </header>
       <div className="grid9">
         {items.map((item) => {
           const on = selected.includes(item.id)
+          const label = serviceLabel(copy, item.id)
           return (
             <button
               key={item.id}
@@ -56,26 +61,29 @@ export default function Quiz({ step, ids, selected, onSelected, onAdvance, onBac
                 <Glyph name={item.icon} />
                 {on && <span className="tick">✓</span>}
               </span>
-              <span className="tile-name">{item.name}</span>
+              <span className="tile-name">
+                {label.name}
+                {label.hint && <small className="tile-hint">{label.hint}</small>}
+              </span>
             </button>
           )
         })}
       </div>
       <p className="picked-count" aria-live="polite">
-        {selected.length > 0 ? `${selected.length}개 골랐어요` : "아직 고른 게 없어요"}
+        {selected.length > 0 ? fill(copy.quiz.picked, { n: selected.length }) : copy.quiz.none}
       </p>
       <div className="dock">
         {onBack && (
           <button type="button" className="btn btn-ghost btn-back" onClick={onBack}>
-            ← 이전
+            {copy.quiz.back}
           </button>
         )}
         <div className="quiz-actions">
           <button type="button" className="btn btn-ghost" onClick={() => onAdvance(selected, true)}>
-            건너뛰기
+            {copy.quiz.skip}
           </button>
           <button type="button" className="btn" onClick={() => onAdvance(selected, false)}>
-            {step === 10 ? "결과 보기" : "다음"}
+            {step === 10 ? copy.quiz.result : copy.quiz.next}
           </button>
         </div>
       </div>
