@@ -17,9 +17,10 @@ type Props = {
   pickedIds: string[]
   calibrated: boolean
   onAgain: () => void
+  onBack: () => void
 }
 
-export default function Result({ summary, pickedIds, calibrated, onAgain }: Props) {
+export default function Result({ summary, pickedIds, calibrated, onAgain, onBack }: Props) {
   const persona = personaFor(summary.age)
   const signature = signatureItem(pickedIds, summary.birth)
   const picks = useMemo(
@@ -119,6 +120,9 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
   return (
     <main className="result">
       <section className="result-copy">
+        <button type="button" className="btn btn-ghost btn-back" onClick={onBack}>
+          ← 이전
+        </button>
         <p className="kicker">SNS 나이</p>
         <h1 className="age-num">
           {summary.age}

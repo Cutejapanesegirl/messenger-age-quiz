@@ -1,19 +1,20 @@
-import { useState } from "react"
 import { BY_ID } from "../data/messengers.ts"
 import Glyph from "./Glyph.tsx"
 
 type Props = {
   step: number
   ids: string[]
+  selected: string[]
+  onSelected: (ids: string[]) => void
   onAdvance: (picked: string[], skipped: boolean) => void
+  onBack?: () => void
 }
 
-export default function Quiz({ step, ids, onAdvance }: Props) {
-  const [selected, setSelected] = useState<string[]>([])
+export default function Quiz({ step, ids, selected, onSelected, onAdvance, onBack }: Props) {
   const items = ids.map((id) => BY_ID.get(id)).filter((item) => item !== undefined)
 
   function toggle(id: string) {
-    setSelected((prev) => (prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]))
+    onSelected(selected.includes(id) ? selected.filter((item) => item !== id) : [...selected, id])
     try {
       navigator.vibrate?.(8)
     } catch {
@@ -22,7 +23,7 @@ export default function Quiz({ step, ids, onAdvance }: Props) {
   }
 
   return (
-    <main className="quiz-scroll">
+    <main className={onBack ? "quiz-scroll has-back" : "quiz-scroll"}>
       <header className="quiz-head">
         <p className="kicker">10장 중 {step}장</p>
         <div
@@ -64,6 +65,11 @@ export default function Quiz({ step, ids, onAdvance }: Props) {
         {selected.length > 0 ? `${selected.length}개 골랐어요` : "아직 고른 게 없어요"}
       </p>
       <div className="dock">
+        {onBack && (
+          <button type="button" className="btn btn-ghost btn-back" onClick={onBack}>
+            ← 이전
+          </button>
+        )}
         <div className="quiz-actions">
           <button type="button" className="btn btn-ghost" onClick={() => onAdvance(selected, true)}>
             건너뛰기
