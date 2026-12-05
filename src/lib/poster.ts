@@ -252,10 +252,8 @@ export function shareText(age: number, title: string, signature: string | null):
 
 export const HASHTAG = "#메신저로나이맞히기"
 
-const DEFAULT_SITE_URL = "https://cutejapanesegirl.github.io/messenger-age-quiz"
-
-export const SITE_URL = (import.meta.env.VITE_SITE_URL || DEFAULT_SITE_URL).replace(/\/$/, "")
+export const SITE_URL = (import.meta.env.VITE_SITE_URL || "").replace(/\/+$/, "")
 
 export function pageUrl(): string {
-  return `${SITE_URL}/`
+  return SITE_URL ? `${SITE_URL}/` : "/"
 }

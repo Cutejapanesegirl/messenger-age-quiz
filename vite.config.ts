@@ -1,39 +1,45 @@
 import tailwindcss from "@tailwindcss/vite"
 import react from "@vitejs/plugin-react"
-import { defineConfig, loadEnv, type Plugin } from "vite"
+import { defineConfig, type Plugin } from "vite"
 
-export const DEFAULT_SITE_URL = "https://cutejapanesegirl.github.io/messenger-age-quiz"
-
-function siteOrigin(mode: string): string {
-  const env = loadEnv(mode, process.cwd(), "")
-  const explicit = (process.env.VITE_SITE_URL || env.VITE_SITE_URL || DEFAULT_SITE_URL)
-    .trim()
-    .replace(/\/$/, "")
-  return explicit
+/** Origin with no trailing slash, or null when URLs should stay root-relative. */
+function resolveSiteUrl(): string | null {
+  const explicit = process.env.VITE_SITE_URL?.trim()
+  if (explicit) return explicit.replace(/\/+$/, "")
+  const production = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()
+  if (production) {
+    const withProtocol = /^https?:\/\//i.test(production) ? production : `https://${production}`
+    return withProtocol.replace(/\/+$/, "")
+  }
+  return null
 }
 
-function absoluteOg(origin: string): Plugin {
-  const image = `${origin}/og.png`
+function siteHtml(origin: string | null): Plugin {
+  const page = origin ? `${origin}/` : "/"
+  const image = origin ? `${origin}/og.png` : null
   return {
-    name: "absolute-og",
+    name: "site-url",
     transformIndexHtml: {
       order: "post",
       handler(html) {
-        return html
-          .replaceAll('content="/og.png"', `content="${image}"`)
-          .replaceAll('content="/messenger-age-quiz/og.png"', `content="${image}"`)
-          .replaceAll('content="__SITE__"', `content="${origin}/"`)
-          .replaceAll('href="__SITE__"', `href="${origin}/"`)
+        let next = html
+          .replaceAll('content="__SITE__"', `content="${page}"`)
+          .replaceAll('href="__SITE__"', `href="${page}"`)
+        if (image) next = next.replaceAll(/content="[^"]*og\.png"/g, `content="${image}"`)
+        return next
       },
     },
   }
 }
 
-export default defineConfig(({ mode }) => {
-  const origin = siteOrigin(mode)
+export default defineConfig(() => {
+  const origin = resolveSiteUrl()
+  // loadEnv runs after this function and lets process.env override .env files,
+  // so share links see the same origin as the meta tags (including the Vercel host).
+  if (origin && !process.env.VITE_SITE_URL?.trim()) process.env.VITE_SITE_URL = origin
   return {
-    base: "/messenger-age-quiz/",
-    plugins: [react(), tailwindcss(), absoluteOg(origin)],
+    base: process.env.VITE_BASE?.trim() || "/",
+    plugins: [react(), tailwindcss(), siteHtml(origin)],
     server: { host: "0.0.0.0", port: 43123, strictPort: true },
     preview: { host: "0.0.0.0", port: 43123, strictPort: true },
   }

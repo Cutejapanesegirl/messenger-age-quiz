@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-개발 서버는 [http://127.0.0.1:43123/messenger-age-quiz/](http://127.0.0.1:43123/messenger-age-quiz/) 입니다.
+개발 서버는 [http://127.0.0.1:43123/](http://127.0.0.1:43123/) 입니다. `VITE_BASE`를 주면 그 경로로 열립니다.
 
 ```bash
 npm run sim    # 출생 연도 시뮬레이션
@@ -22,9 +22,9 @@ npm run preview
 
 ## 배포 (GitHub Pages)
 
-`main`에 푸시하면 `.github/workflows/deploy.yml`이 `dist/`를 GitHub Pages로 올립니다. 주소는 [https://cutejapanesegirl.github.io/messenger-age-quiz/](https://cutejapanesegirl.github.io/messenger-age-quiz/) 입니다.
+`main`에 푸시하면 `.github/workflows/deploy.yml`이 `VITE_BASE=/messenger-age-quiz/`와 `VITE_SITE_URL=https://cutejapanesegirl.github.io/messenger-age-quiz/`로 빌드한 `dist/`를 GitHub Pages로 올립니다. 주소는 [https://cutejapanesegirl.github.io/messenger-age-quiz/](https://cutejapanesegirl.github.io/messenger-age-quiz/) 입니다.
 
-저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 두어야 합니다. 앱은 한 페이지라 라우터가 없고, 없는 주소로 들어와도 퀴즈가 열리도록 `dist/404.html`에 `index.html`을 복사합니다. 파비콘과 터치 아이콘은 `base`(`/messenger-age-quiz/`) 아래로 나갑니다. 공유 링크와 Open Graph 이미지는 위 Pages 주소를 절대 경로로 씁니다. 웹 매니페스트 파일은 없습니다.
+저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 두어야 합니다. 앱은 한 페이지라 라우터가 없고, 없는 주소로 들어와도 퀴즈가 열리도록 `dist/404.html`에 `index.html`을 복사합니다. 파비콘과 터치 아이콘은 `base` 아래로 나갑니다. 공유 링크와 Open Graph 이미지는 `VITE_SITE_URL`이 있으면 그 절대 주소이고, 없으면 `VERCEL_PROJECT_PRODUCTION_URL`에 `https://`를 붙여 쓰며, 그것도 없으면 `/` 상대 경로입니다. Vercel은 같은 정적 빌드를 도메인 루트(`/`)에서 제공합니다. 웹 매니페스트 파일은 없습니다.
 
 ## 추정은 어떻게 하나요
 
