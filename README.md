@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-개발 서버는 [http://127.0.0.1:43123](http://127.0.0.1:43123) 입니다.
+개발 서버는 [http://127.0.0.1:43123/messenger-age-quiz/](http://127.0.0.1:43123/messenger-age-quiz/) 입니다.
 
 ```bash
 npm run sim    # 출생 연도 시뮬레이션
@@ -20,16 +20,11 @@ npm run build  # dist/ 정적 파일
 npm run preview
 ```
 
-## 배포 (Vercel)
+## 배포 (GitHub Pages)
 
-서버나 환경 변수는 필요 없습니다. 도메인 루트에 올리면 됩니다.
+`main`에 푸시하면 `.github/workflows/deploy.yml`이 `dist/`를 GitHub Pages로 올립니다. 주소는 [https://cutejapanesegirl.github.io/messenger-age-quiz/](https://cutejapanesegirl.github.io/messenger-age-quiz/) 입니다.
 
-1. 이 코드를 GitHub 저장소에 올립니다.
-2. [Vercel](https://vercel.com/new)에서 그 저장소를 Import 합니다.
-3. Framework Preset은 Vite, 빌드 명령은 `npm run build`, 출력 폴더는 `dist`입니다. `vercel.json`에 이미 적혀 있습니다.
-4. Deploy를 누릅니다. 주소는 `https://프로젝트이름.vercel.app` 형태입니다.
-
-프로덕션 빌드는 `VERCEL_PROJECT_PRODUCTION_URL`로, 프리뷰 빌드는 그 배포 주소로 Open Graph 이미지를 절대 경로로 바꿉니다. 커스텀 도메인을 붙인 뒤에는 Vercel 환경 변수 `VITE_SITE_URL`에 `https://내도메인`을 넣고 다시 배포하면 X 미리보기가 그 도메인을 가리킵니다.
+저장소 Settings → Pages → Build and deployment에서 Source를 **GitHub Actions**로 두어야 합니다. 앱은 한 페이지라 라우터가 없고, 없는 주소로 들어와도 퀴즈가 열리도록 `dist/404.html`에 `index.html`을 복사합니다. 파비콘과 터치 아이콘은 `base`(`/messenger-age-quiz/`) 아래로 나갑니다. 공유 링크와 Open Graph 이미지는 위 Pages 주소를 절대 경로로 씁니다. 웹 매니페스트 파일은 없습니다.
 
 ## 추정은 어떻게 하나요
 

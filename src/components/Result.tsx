@@ -9,7 +9,7 @@ import {
   spreadCopy,
   type Summary,
 } from "../lib/model.ts"
-import { HASHTAG, renderPoster, shareText } from "../lib/poster.ts"
+import { HASHTAG, pageUrl, renderPoster, shareText } from "../lib/poster.ts"
 import Glyph from "./Glyph.tsx"
 
 type Props = {
@@ -60,10 +60,6 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
       cancel = true
     }
   }, [summary, persona.title, persona.line, picks])
-
-  function pageUrl(): string {
-    return window.location.origin + window.location.pathname
-  }
 
   function shareOnX() {
     const intent = new URL("https://x.com/intent/tweet")
