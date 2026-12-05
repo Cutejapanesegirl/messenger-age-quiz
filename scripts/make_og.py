@@ -60,7 +60,7 @@ def main() -> None:
     draw.ellipse((-120, 420, 220, 760), fill=(210, 236, 255))
     draw.ellipse((860, 430, 1180, 750), fill=(214, 245, 232))
     mascot(draw, 78, 150, 280)
-    draw_mixed(draw, (420, 150), "써본 메신저로", 78, INK)
+    draw_mixed(draw, (420, 150), "써본 SNS로", 78, INK)
     draw_mixed(draw, (420, 250), "나이 맞춰드립니다", 78, INK)
     draw_mixed(draw, (420, 370), "써본 것만 누르면 나이가 나와요", 34, (90, 74, 64))
     draw_mixed(draw, (420, 418), "가입 없이 · 약 2분", 34, CORAL)

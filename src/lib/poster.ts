@@ -134,13 +134,13 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   ctx.textAlign = "left"
   ctx.textBaseline = "middle"
   ctx.font = '400 42px "Jua"'
-  ctx.fillText("써본 메신저로", 220, 130)
+  ctx.fillText("써본 SNS로", 220, 130)
   ctx.fillText("나이 맞춰드립니다", 220, 182)
 
   ctx.textAlign = "center"
   ctx.fillStyle = CORAL
   ctx.font = '700 28px "IBM Plex Sans KR"'
-  ctx.fillText("메신저 나이", W / 2, 300)
+  ctx.fillText("SNS 나이", W / 2, 300)
 
   const num = String(input.age)
   ctx.font = '400 188px "Jua"'
@@ -184,7 +184,7 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   let y = gridTop - 36
   ctx.font = '700 26px "IBM Plex Sans KR"'
   ctx.fillStyle = MUTED
-  ctx.fillText(shown.length === 0 ? "눌러 둔 메신저" : "눌러본 메신저", W / 2, y)
+  ctx.fillText(shown.length === 0 ? "눌러 둔 SNS" : "눌러본 SNS", W / 2, y)
   y = gridTop
 
   if (shown.length === 0) {
@@ -238,7 +238,7 @@ export async function renderPoster(input: PosterInput): Promise<string> {
   ctx.textAlign = "center"
   ctx.textBaseline = "middle"
   ctx.font = '400 36px "Jua"'
-  ctx.fillText("#메신저로나이맞히기", W / 2, footerY + 38)
+  ctx.fillText("#SNS로나이맞히기", W / 2, footerY + 38)
   ctx.font = '400 22px "IBM Plex Sans KR"'
   ctx.fillText("재미로 하는 테스트 · 답은 이 기기에만 있어요", W / 2, footerY + 74)
 
@@ -246,11 +246,11 @@ export async function renderPoster(input: PosterInput): Promise<string> {
 }
 
 export function shareText(age: number, title: string, signature: string | null): string {
-  if (signature) return `내 메신저 나이는 ${age}세! 「${title}」 · ${signature}`
-  return `내 메신저 나이는 ${age}세! 「${title}」`
+  if (signature) return `내 SNS 나이는 ${age}세! 「${title}」 · ${signature}`
+  return `내 SNS 나이는 ${age}세! 「${title}」`
 }
 
-export const HASHTAG = "#메신저로나이맞히기"
+export const HASHTAG = "#SNS로나이맞히기"
 
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || "").replace(/\/+$/, "")
 

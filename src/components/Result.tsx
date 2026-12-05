@@ -82,7 +82,7 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
     if (!posterUrl) return
     const link = document.createElement("a")
     link.href = posterUrl
-    link.download = "messenger-age.png"
+    link.download = "sns-age.png"
     link.click()
   }
 
@@ -91,7 +91,7 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
     try {
       if (posterUrl && navigator.canShare) {
         const blob = await (await fetch(posterUrl)).blob()
-        const file = new File([blob], "messenger-age.png", { type: "image/png" })
+        const file = new File([blob], "sns-age.png", { type: "image/png" })
         if (navigator.canShare({ files: [file] })) {
           await navigator.share({ files: [file], text: payload, url: pageUrl() })
           return
@@ -119,7 +119,7 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
   return (
     <main className="result">
       <section className="result-copy">
-        <p className="kicker">메신저 나이</p>
+        <p className="kicker">SNS 나이</p>
         <h1 className="age-num">
           {summary.age}
           <span className="age-unit">세</span>
@@ -131,9 +131,9 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
         <p className="fine">{spreadCopy(summary, picks.length)} 생일 전후면 한 살 달라질 수 있어요.</p>
         {calibrated && <p className="fine">이 기기에 남겨 둔 보정이 조금 섞여 있어요.</p>}
 
-        <h2 className="section-title">눌러본 메신저</h2>
+        <h2 className="section-title">눌러본 SNS</h2>
         {picks.length === 0 ? (
-          <p className="empty-picks">고른 메신저가 없어요. 비밀 요원이시군요.</p>
+          <p className="empty-picks">고른 SNS가 없어요. 비밀 요원이시군요.</p>
         ) : (
           <ul className="collage">
             {picks.map((item) => (
@@ -182,7 +182,7 @@ export default function Result({ summary, pickedIds, calibrated, onAgain }: Prop
       <aside className="share-col">
         <h2 className="section-title">공유 카드</h2>
         {posterUrl ? (
-          <img className="poster" src={posterUrl} alt={`메신저 나이 ${summary.age}세, ${persona.title}`} />
+          <img className="poster" src={posterUrl} alt={`SNS 나이 ${summary.age}세, ${persona.title}`} />
         ) : (
           <div className="poster-skel">{posterError ? "카드를 그리지 못했어요." : "카드 그리는 중…"}</div>
         )}

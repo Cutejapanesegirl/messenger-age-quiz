@@ -3,10 +3,10 @@ import { BY_ID, FIRST_IDS, MESSENGERS, type Messenger } from "../data/messengers
 /**
  * Birth-year quiz model.
  *
- * Each messenger has a popularity window and the ages that actually used it.
+ * Each service has a popularity window and the ages that actually used it.
  * P(used | birth year) is the best year in that overlap: popularity × age fit × penetration.
  * Taps are soft evidence (people forget, or tap for fun). Skipped screens are ignored.
- * Unshown messengers are missing data, not "never used".
+ * Unshown services are missing data, not "never used".
  * The next screen picks unused items whose P(used) varies most across the current posterior.
  */
 
@@ -40,18 +40,18 @@ export type Summary = {
 export type Persona = { title: string; line: string }
 
 const PERSONAS: { maxAge: number; title: string; line: string }[] = [
-  { maxAge: 12, title: "말풍선 원어민", line: "채팅이 모국어. 피처폰은 박물관 견학 때 만나요." },
-  { maxAge: 15, title: "숏폼 우체부", line: "답장은 틱톡과 디엠으로. 제페토가 방과 후 운동장이에요." },
-  { maxAge: 18, title: "서버를 여는 사람", line: "반 단톡보다 디스코드 채널이 먼저인 적이 많아요." },
-  { maxAge: 22, title: "시간표의 주인", line: "에브리타임으로 공강을 찾고, 약속은 인스타 디엠으로 굳혀요." },
-  { maxAge: 26, title: "노란 창의 원주민", line: "첫 메신저가 카카오톡. 네이트온은 가족사진 속 이야기예요." },
-  { maxAge: 30, title: "단체문자의 막내", line: "문자에서 단톡으로 건너온 다리 위에 있었어요." },
-  { maxAge: 34, title: "대화명 시인", line: "오늘 기분을 노래 가사 한 줄로 올리던 버릇이 아직 손끝에 남았어요." },
-  { maxAge: 38, title: "도토리 백만장자", line: "일촌 파도타기가 저녁 일과. BGM이 나와야 집에 도착한 기분이었어요." },
+  { maxAge: 12, title: "숏폼 원어민", line: "틱톡이 모국어. 카카오톡은 가족이 깔아 준 창이에요." },
+  { maxAge: 15, title: "릴스 우체부", line: "답장은 틱톡과 인스타그램으로. 제페토가 방과 후 운동장이에요." },
+  { maxAge: 18, title: "서버를 여는 사람", line: "반 단체방보다 디스코드 채널이 먼저인 적이 많아요." },
+  { maxAge: 22, title: "시간표의 주인", line: "에브리타임으로 공강을 찾고, 약속은 인스타그램으로 굳혀요." },
+  { maxAge: 26, title: "노란 창의 원주민", line: "첫 SNS가 카카오톡. 네이트온은 가족사진 속 이야기예요." },
+  { maxAge: 30, title: "페북과 카스 사이", line: "페이스북에 일상을 올리고, 카카오스토리로 친척에게 인사하던 때예요." },
+  { maxAge: 34, title: "한 줄의 사람", line: "미투데이와 트위터에 오늘 기분을 올리던 버릇이 손끝에 남았어요." },
+  { maxAge: 38, title: "도토리 백만장자", line: "미니홈피 파도타기가 저녁 일과. BGM이 나와야 집에 도착한 기분이었어요." },
   { maxAge: 43, title: "아바타 옷장", line: "세이클럽 옷이 패션이고, 버디버디 알림음이 아직 귓가에 있어요." },
-  { maxAge: 49, title: "넛지의 심장", line: "창이 흔들리면 심장이 먼저 답장하던 시절의 사람이에요." },
-  { maxAge: 58, title: "대화방 고인물", line: "하이텔·나우누리. 전화요금 고지서가 곧 채팅 기록이던 때예요." },
-  { maxAge: 200, title: "호출기 시인", line: "번호 끝에 128, 828을 붙이던 마음. 메신저의 먼 친척이에요." },
+  { maxAge: 49, title: "초록 창의 사람", line: "MSN 창이 켜져 있어야 방에 사람이 있던 시절의 사람이에요." },
+  { maxAge: 58, title: "동호회 고인물", line: "하이텔·나우누리. 모뎀 소리 다음에 사람이 모이던 때예요." },
+  { maxAge: 200, title: "PC통신의 시인", line: "천리안과 하이텔. 전화요금 고지서가 곧 외출 기록이던 때예요." },
 ]
 
 function clamp(n: number, lo: number, hi: number): number {
@@ -178,7 +178,7 @@ export function rangeLabel(summary: Summary): string {
 
 export function spreadCopy(summary: Summary, pickedCount: number): string {
   const spread = summary.high - summary.low
-  if (pickedCount < 3) return "고른 메신저가 적어서, 범위가 넓게 남았어요."
+  if (pickedCount < 3) return "고른 SNS가 적어서, 범위가 넓게 남았어요."
   if (spread <= 4) return "꽤 또렷한 편이에요."
   if (spread <= 8) return "이 연도대 근처로 보여요."
   return "폭이 아직 넓어요. 옛 앱과 요즘 앱이 함께 섞여 있어요."
@@ -281,11 +281,11 @@ export function saveShift(estimatedBirth: number, actualAge: number): number {
 export function ageDiffCopy(estimatedAge: number, actualAge: number): string {
   const delta = estimatedAge - actualAge
   const gap = Math.abs(delta)
-  if (delta === 0) return "정확히 맞혔어요. 메신저가 주민등록증을 대신하네요."
+  if (delta === 0) return "정확히 맞혔어요. SNS가 주민등록증을 대신하네요."
   if (gap === 1) return "한 살 차이예요. 생일 전후만 비껴갔어요."
   if (gap <= 3) return `${gap}살 차이. 거의 맞힌 셈이에요.`
-  if (delta > 0) return `메신저 나이가 ${delta}살 더 많아요. 옛 앱을 또렷이 기억하는 편이에요.`
-  return `메신저 나이가 ${gap}살 더 어려요. 새 앱을 빨리 집어드는 편이에요.`
+  if (delta > 0) return `SNS 나이가 ${delta}살 더 많아요. 옛 서비스를 또렷이 기억하는 편이에요.`
+  return `SNS 나이가 ${gap}살 더 어려요. 새 서비스를 빨리 집어드는 편이에요.`
 }
 
 export type SimResult = {

@@ -3,9 +3,9 @@ import Mascot from "./Mascot.tsx"
 type Props = { onStart: () => void }
 
 const STEPS = [
-  "한 장에 메신저가 9개. 써본 것만 골라요.",
+  "한 장에 SNS가 9개. 써본 것만 골라요.",
   "안 써봤으면 비워 두고 다음. 모르겠으면 건너뛰어요.",
-  "열 장이 끝나면 메신저 나이와 공유 카드가 나와요.",
+  "열 장이 끝나면 SNS 나이와 공유 카드가 나와요.",
 ]
 
 export default function Landing({ onStart }: Props) {
@@ -14,12 +14,12 @@ export default function Landing({ onStart }: Props) {
       <div className="hero-copy">
         <p className="kicker">가입 없이 · 약 2분 · 10장</p>
         <h1 className="display hero-title">
-          써본 메신저로
+          써본 SNS로
           <br />
           나이 맞춰드립니다
         </h1>
         <p className="lede">
-          천리안 채팅, 버디버디, 싸이월드, 카카오톡, 디스코드. 살아온 연대마다 메신저가 달랐어요.
+          천리안, 버디버디, 싸이월드, 카카오톡, 인스타그램. 살아온 연대마다 SNS가 달랐어요.
           써본 것만 눌러 주세요.
         </p>
         <button type="button" className="btn btn-wide" onClick={onStart}>
